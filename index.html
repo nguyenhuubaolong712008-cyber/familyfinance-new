@@ -3,10 +3,18 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>FamilyFinance - Quản Lý Tài Chính Cá Nhân & Gia Đình</title>
     <meta name="description"
         content="Hệ thống quản lý tài chính cá nhân & gia đình thông minh: Quản lý đa ví, Thu-Chi cố định & đột xuất, Ngân sách, Mục tiêu tiết kiệm, Sổ nợ & Báo cáo trực quan.">
+
+    <!-- Cấu hình chạy toàn màn hình như App trên iPhone (iOS Safari) -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="FamilyFinance">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%233b82f6'/%3E%3Cstop offset='100%25' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Crect x='38' y='52' width='104' height='76' rx='16' fill='none' stroke='white' stroke-width='10'/%3E%3Cpath d='M38 78h104' stroke='white' stroke-width='10'/%3E%3Ccircle cx='116' cy='102' r='7' fill='white'/%3E%3C/svg%3E">
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -85,6 +93,7 @@
             margin: 0;
             padding: 0;
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
         }
 
         body {
@@ -92,6 +101,7 @@
             color: var(--text-primary);
             transition: background-color 0.25s ease, color 0.25s ease;
             overflow-x: hidden;
+            padding-bottom: env(safe-area-inset-bottom);
         }
 
         /* SCROLLBAR */
@@ -122,6 +132,8 @@
             display: flex;
             flex-direction: column;
             padding: 20px 16px;
+            padding-top: calc(20px + env(safe-area-inset-top));
+            padding-bottom: calc(20px + env(safe-area-inset-bottom));
             position: fixed;
             top: 0;
             bottom: 0;
@@ -287,6 +299,7 @@
             justify-content: space-between;
             gap: 12px;
             padding: 10px 24px;
+            padding-top: calc(10px + env(safe-area-inset-top));
             background: var(--bg-sidebar);
             position: sticky;
             top: 0;
@@ -1036,7 +1049,7 @@
         /* TOAST NOTIFICATION */
         .toast-container {
             position: fixed;
-            bottom: 20px;
+            bottom: calc(20px + env(safe-area-inset-bottom));
             right: 20px;
             z-index: 999;
             display: flex;
@@ -2514,14 +2527,12 @@
                 const nextMonth = getNextMonth(sysMonth);
 
                 const monthSet = new Set([sysMonth, nextMonth]);
-                // Thêm 4 tháng trước đó để luôn có chuỗi lịch sử mượt mà
                 let cursor = sysMonth;
                 for (let i = 0; i < 4; i++) {
                     cursor = getPreviousMonth(cursor);
                     monthSet.add(cursor);
                 }
 
-                // Thêm toàn bộ các tháng có giao dịch trong localStorage
                 db.transactions.forEach(t => {
                     if (t.date && t.date.length >= 7) {
                         monthSet.add(t.date.slice(0, 7));
@@ -2602,7 +2613,6 @@
                 const db = getStore();
                 this.setupMonthPicker();
 
-                // Sidebar profile
                 const username = db.profile.username || 'Người dùng';
                 document.getElementById('profile-family-name').innerText = username;
                 document.getElementById('profile-avatar-initial').innerText = username.charAt(0).toUpperCase();
@@ -2634,12 +2644,10 @@
                 document.getElementById('label-stat-expense').innerText = `Tổng Chi (${monthLabel})`;
                 document.getElementById('category-chart-title').innerText = `Cơ Cấu Chi Tiêu (${monthLabel})`;
 
-                // 3 ví
                 document.getElementById('wallet-cash-balance').innerText = this.formatMoney(balances.cash);
                 document.getElementById('wallet-bank-balance').innerText = this.formatMoney(balances.bank);
                 document.getElementById('wallet-ewallet-balance').innerText = this.formatMoney(balances.ewallet);
 
-                // 4 thẻ tổng quan
                 document.getElementById('stat-net-worth').innerText = this.formatMoney(totalNetWorth);
                 document.getElementById('stat-income').innerText = this.formatMoney(currentStats.income);
                 document.getElementById('stat-expense').innerText = this.formatMoney(currentStats.expense);
@@ -2651,7 +2659,6 @@
                 document.getElementById('stat-savings-sub').innerHTML =
                     `<span>Thặng dư tháng: <b>${this.formatMoney(currentStats.surplus)}</b></span>`;
 
-                // Tăng trưởng so với tháng trước
                 const incPill = document.getElementById('income-growth-pill');
                 if (prevStats.income === 0) {
                     incPill.className = 'stat-trend';
@@ -2672,7 +2679,6 @@
                     expPill.innerHTML = `<span>${diffPct >= 0 ? '↑' : '↓'} ${Math.abs(diffPct)}% vs ${formatMonthLabel(prevMonth)}</span>`;
                 }
 
-                // Danh sách giao dịch trong tháng
                 const recentContainer = document.getElementById('dashboard-recent-tx');
                 const monthTxs = [...currentStats.txs].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
 
@@ -2688,10 +2694,7 @@
                     recentContainer.innerHTML = monthTxs.slice(0, 5).map(t => this.renderTxItemHTML(t)).join('');
                 }
 
-                // Cảnh báo hạn mức ngân sách trên Dashboard
                 this.renderDashboardBudgetAlerts(currentStats.txs);
-
-                // Vẽ 2 biểu đồ chính
                 this.renderDashboardCharts(currentStats.txs);
             },
 
@@ -2757,7 +2760,6 @@
                 const textColor = isLight ? '#475569' : '#94a3b8';
                 const gridColor = isLight ? 'rgba(15, 23, 42, 0.08)' : 'rgba(255, 255, 255, 0.07)';
 
-                // 1. Biểu đồ tròn Cơ cấu chi tiêu thực tế trong tháng
                 const catWrapper = document.getElementById('category-chart-wrapper');
                 const expenseTxs = monthTxs.filter(t => t.type === 'expense');
 
@@ -2819,7 +2821,6 @@
                     });
                 }
 
-                // 2. Biểu đồ cột 6 tháng gần nhất tính đến tháng đang chọn
                 const months6 = [];
                 let cursor = this.selectedMonth;
                 for (let i = 0; i < 6; i++) {
@@ -2989,7 +2990,6 @@
                     this.setModalTxType('expense');
                     this.setModalRecurrence('variable');
 
-                    // Mặc định ngày trong tháng đang chọn
                     const sysMonth = getCurrentSystemMonth();
                     const defaultDate = this.selectedMonth === sysMonth
                         ? getTodayDateString()
@@ -3090,10 +3090,8 @@
                 const targetMonth = this.selectedMonth;
                 const prevMonth = getPreviousMonth(targetMonth);
 
-                // Lấy các khoản cố định từ tháng liền trước (hoặc tất cả khoản cố định mẫu gần nhất)
                 let sourceFixed = db.transactions.filter(t => t.recurrence === 'fixed' && t.date.startsWith(prevMonth));
                 if (sourceFixed.length === 0) {
-                    // Fallback: tìm các khoản cố định duy nhất từ các tháng khác
                     const seenKeys = new Set();
                     db.transactions.filter(t => t.recurrence === 'fixed' && !t.date.startsWith(targetMonth)).forEach(t => {
                         const key = `${t.type}_${t.category}_${t.amount}_${t.note}`;
@@ -3149,7 +3147,6 @@
                     const raw = input.value.trim();
                     if (!raw) return;
 
-                    // Tìm số tiền: hỗ trợ 270k, -270k, 1.5tr, 1,5 triệu, 270.000, 270000, 40 nghìn
                     const amountRegex = /[-+]?\s*(\d+(?:[.,]\d{3})+|\d+(?:[.,]\d+)?)\s*(k|nghìn|nghin|tr|triệu|trieu|đ|d|vnd)?\b/i;
                     const match = raw.match(amountRegex);
 
@@ -3173,7 +3170,6 @@
                     } else if (unit === 'tr' || unit === 'triệu' || unit === 'trieu') {
                         num *= 1000000;
                     } else if (num < 1000 && !unit) {
-                        // Nếu gõ ngắn gọn như "Billiard 40" -> hiểu là 40.000đ
                         num *= 1000;
                     }
 
@@ -3185,13 +3181,11 @@
 
                     const lower = raw.toLowerCase();
 
-                    // Nhận diện Thu hay Chi (ưu tiên dấu - hoặc từ khóa chi tiêu rõ ràng)
                     const explicitExpense = /^\s*-/.test(raw) || /\b(chi|chi tiêu|trả|đóng tiền|nộp tiền|mua|ăn|uống|đổ xăng|gửi xe)\b/i.test(lower);
                     const incomeKeywords = ['lương', 'gia sư', 'thưởng', 'nhận tiền', 'thu nhập', 'phụ cấp', 'lãi', 'bán đồ', 'hoàn tiền', 'thu tiền'];
                     const isIncome = !explicitExpense && incomeKeywords.some(kw => lower.includes(kw));
                     const type = isIncome ? 'income' : 'expense';
 
-                    // Nhận diện nguồn ví mặc định cho khoản Thu
                     let wallet = 'cash';
                     if (lower.includes('ngân hàng') || lower.includes('bank') || lower.includes('chuyển khoản') || lower.includes('ck') || lower.includes('thẻ')) {
                         wallet = 'bank';
@@ -3199,10 +3193,8 @@
                         wallet = 'ewallet';
                     }
 
-                    // Nhận diện tính chất cố định
                     const isFixed = lower.includes('cố định') || lower.includes('hằng tháng') || lower.includes('tiền trọ') || lower.includes('internet');
 
-                    // Đoán danh mục
                     const db = getStore();
                     let category = isIncome ? db.categories.income[0] : 'Khác';
                     if (isIncome) {
@@ -3219,7 +3211,6 @@
                         else if (lower.includes('thuốc') || lower.includes('sách') || lower.includes('học')) category = 'Học tập / Sức khỏe';
                     }
 
-                    // Làm sạch ghi chú (loại bỏ số tiền và từ khóa "chi" đứng đầu nếu có)
                     let cleanNote = raw
                         .replace(match[0], ' ')
                         .replace(/^\s*(chi\s*tiêu|chi|thu)\b[:\-]?\s*/i, '')
@@ -3231,7 +3222,6 @@
                     const sysMonth = getCurrentSystemMonth();
                     const txDate = this.selectedMonth === sysMonth ? getTodayDateString() : `${this.selectedMonth}-01`;
 
-                    // Nếu là KHOẢN CHI: mở cửa sổ hỏi phương thức thanh toán với 3 ô (Tiền mặt, Tiền tài khoản, Ví điện tử)
                     if (type === 'expense') {
                         this.pendingAiExpense = {
                             type: 'expense',
@@ -3245,7 +3235,6 @@
                         return;
                     }
 
-                    // Nếu là KHOẢN THU: lưu trực tiếp như bình thường
                     db.transactions.push({
                         id: Date.now(),
                         type: 'income',
@@ -3279,7 +3268,6 @@
                 const { balances } = this.calculateBalances();
                 const amount = Number(expenseTx.amount) || 0;
 
-                // Hiển thị tóm tắt khoản chi đã nhận diện (-270.000 ₫)
                 document.getElementById('ai-wallet-summary').innerHTML = `
                     <div>
                         <div style="font-size: 0.76rem; color: var(--text-secondary); font-weight: 600;">Nội dung khoản chi</div>
@@ -3360,7 +3348,6 @@
                 const currentBal = Number(balances[walletKey]) || 0;
                 const amount = Number(this.pendingAiExpense.amount) || 0;
 
-                // Kiểm tra điều kiện hợp lệ: số dư trong phương thức được chọn phải đủ thanh toán
                 if (currentBal < amount) {
                     this.showToast(
                         `Số dư ${WALLET_LABELS[walletKey]} (${this.formatMoney(currentBal)}) không đủ để chi ${this.formatMoney(amount)}!`,
@@ -3467,7 +3454,6 @@
                 const prevStats = this.getMonthStats(prevMonth);
                 const { balances, totalNetWorth } = this.calculateBalances();
 
-                // Tính điểm sức khỏe tài chính (0 - 100)
                 let score = 50;
                 if (stats.income > 0) {
                     const saveRatio = (stats.income - stats.expense) / stats.income;
@@ -3497,7 +3483,6 @@
                     descEl.innerText = `Tổng chi tiêu đang vượt quá thu nhập trong ${formatMonthLabel(this.selectedMonth)}. Hãy rà soát lại các khoản chi đột xuất ngay.`;
                 }
 
-                // Nhận xét thông minh
                 const insights = [];
                 const totalExp = stats.expense;
                 if (totalExp > 0) {
@@ -3522,7 +3507,6 @@
                     `<div style="padding: 12px 14px; background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: 10px; font-size: 0.86rem; line-height: 1.5;">${txt}</div>`
                 ).join('');
 
-                // Vẽ 2 biểu đồ báo cáo
                 const isLight = document.documentElement.getAttribute('data-theme') === 'light';
                 const textColor = isLight ? '#475569' : '#94a3b8';
 
@@ -3892,7 +3876,6 @@
                     const friendsOwe = total - myShare;
 
                     const db = getStore();
-                    // 1. Ghi nhận phần chi tiêu thực của bản thân
                     db.transactions.push({
                         id: Date.now(),
                         type: 'expense',
@@ -3904,7 +3887,6 @@
                         note: `${title} (Phần của bạn 1/${people})`
                     });
 
-                    // 2. Đẩy phần bạn bè chưa trả vào Sổ Cho Vay
                     db.debts.push({
                         id: Date.now() + 1,
                         type: 'lend',
