@@ -4174,19 +4174,86 @@
             }
         };
 
+     function parseBankSmsExpense(rawText) {
+            const text = String(rawText || '').trim();
+            if (!text) return null;
+
+            const gdMatch = text.match(/GD\s*:\s*([+-]?)\s*(\d+(?:[.,]\d{3})+|\d+(?:[.,]\d+)?)\s*(k|nghìn|nghin|tr|triệu|trieu|đ|d|vnd)?/i);
+            if (!gdMatch) return null;
+
+            const sign = gdMatch[1];
+            const rawNumStr = gdMatch[2];
+            const unit = (gdMatch[3] || '').toLowerCase();
+
+            let num = 0;
+            if (/^\d{1,3}([.,]\d{3})+$/.test(rawNumStr) && !unit) {
+                num = parseFloat(rawNumStr.replace(/[.,]/g, ''));
+            } else {
+                num = parseFloat(rawNumStr.replace(',', '.'));
+            }
+
+            if (unit === 'k' || unit === 'nghìn' || unit === 'nghin') {
+                num *= 1000;
+            } else if (unit === 'tr' || unit === 'triệu' || unit === 'trieu') {
+                num *= 1000000;
+            } else if (num < 1000 && !unit) {
+                num *= 1000;
+            }
+
+            const amount = Math.round(Math.abs(num));
+            if (amount <= 0) return null;
+
+            const afterGd = text.slice(gdMatch.index + gdMatch[0].length)
+                .replace(/^(?:đ|d|vnd)\b/i, '')
+                .replace(/^\s*(?:tại|luc|lúc|nd|noi dung|nội dung)\s+/i, '')
+                .replace(/\s*(?:số dư|so du|sd)\b[\s\S]*$/i, '')
+                .trim();
+
+            const note = afterGd
+                ? afterGd.slice(0, 80)
+                : 'Biến động số dư ngân hàng';
+
+            const dateStr = app.selectedMonth === getCurrentSystemMonth()
+                ? getTodayDateString()
+                : `${app.selectedMonth}-01`;
+
+            return {
+                id: Date.now(),
+                type: sign === '+' ? 'income' : 'expense',
+                recurrence: 'variable',
+                amount,
+                wallet: 'bank',
+                category: 'Khác',
+                date: dateStr,
+                note
+            };
+        }
+
         function handleIncomingUrlParams() {
             const params = new URLSearchParams(window.location.search);
             const incomingMsg = (params.get('msg') || params.get('sms') || params.get('text') || '').trim();
             if (!incomingMsg) return;
 
-            const input = document.getElementById('smart-quick-input');
-            const btn = document.getElementById('smart-quick-btn');
-            if (!input || !btn) return;
+            const parsedTx = parseBankSmsExpense(incomingMsg);
+            if (parsedTx && parsedTx.type === 'expense') {
+                const db = getStore();
+                db.transactions.push(parsedTx);
+                saveStore(db);
 
-            input.value = incomingMsg;
-            setTimeout(() => {
-                btn.click();
-            }, 250);
+                app.selectedMonth = parsedTx.date.slice(0, 7);
+                app.refreshAll();
+                app.showToast(
+                    `Đã tự động trừ -${parsedTx.amount.toLocaleString('vi-VN')} ₫ từ Tài khoản ngân hàng (${parsedTx.note})`,
+                    'success'
+                );
+            } else {
+                const input = document.getElementById('smart-quick-input');
+                const btn = document.getElementById('smart-quick-btn');
+                if (input && btn) {
+                    input.value = incomingMsg;
+                    setTimeout(() => btn.click(), 250);
+                }
+            }
 
             if (window.history && window.history.replaceState) {
                 const cleanUrl = window.location.pathname + window.location.hash;
