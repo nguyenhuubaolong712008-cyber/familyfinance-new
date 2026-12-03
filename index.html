@@ -4174,6 +4174,30 @@
             }
         };
 
+        function handleIncomingUrlParams() {
+            const params = new URLSearchParams(window.location.search);
+            const incomingMsg = (params.get('msg') || params.get('sms') || params.get('text') || '').trim();
+            if (!incomingMsg) return;
+
+            const input = document.getElementById('smart-quick-input');
+            const btn = document.getElementById('smart-quick-btn');
+            if (!input || !btn) return;
+
+            input.value = incomingMsg;
+            setTimeout(() => {
+                btn.click();
+            }, 250);
+
+            if (window.history && window.history.replaceState) {
+                const cleanUrl = window.location.pathname + window.location.hash;
+                window.history.replaceState({}, document.title, cleanUrl);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            app.init();
+            handleIncomingUrlParams();
+        });
         document.addEventListener('DOMContentLoaded', () => app.init());
     </script>
 </body>
