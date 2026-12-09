@@ -1,0 +1,79 @@
+{
+  "id": "./",
+  "name": "FinLedger - Quản Lý Tài Chính",
+  "short_name": "FinLedger",
+  "description": "Sổ quản lý tài chính cá nhân và gia đình: Đa ví, Thẻ tín dụng, Tài sản, Quét hóa đơn và Tự động hóa ngân hàng.",
+  "lang": "vi",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
+  "background_color": "#070d17",
+  "theme_color": "#070d17",
+  "categories": [
+    "finance",
+    "productivity",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Ghi chép Thu/Chi mới",
+      "short_name": "Ghi chép",
+      "description": "Mở nhanh cửa sổ thêm khoản thu hoặc chi",
+      "url": "./index.html?action=add",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Quét ảnh hóa đơn / Bill",
+      "short_name": "Quét Bill",
+      "description": "Đọc ảnh chụp chuyển khoản hoặc hóa đơn",
+      "url": "./index.html?action=scan",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Sổ Thu - Chi",
+      "short_name": "Sổ Thu-Chi",
+      "description": "Xem danh sách giao dịch chi tiết",
+      "url": "./index.html?tab=transactions",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Chuyển tiền giữa ví",
+      "short_name": "Chuyển ví",
+      "description": "Chuyển tiền nội bộ giữa các ví",
+      "url": "./index.html?action=transfer",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
